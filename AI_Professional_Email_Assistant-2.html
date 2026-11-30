@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Professional Email Assistant</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky section nav, short hero, working generator first, then documentation sections that follow the mini-project rubric (foundations, tools, prompts, validation, responsible AI, submission). */
+:root{
+  --bg:#F2F5F9; --surface:#FFFFFF; --fg:#121C2B; --muted:#546378; --line:#D3DBE6;
+  --accent:#2350C8; --accent-fg:#FFFFFF; --accent-soft:#E3EBFB;
+  --warn:#8A4B00; --warn-bg:#FFF1D6; --ok:#0B6B3A; --ok-bg:#DDF4E6;
+  --t1:#DCE7FF; --t2:#DDF4E6; --t3:#FFF1D6; --t4:#F8E3F2; --t5:#E8E3FA;
+  --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E141C; --surface:#151D28; --fg:#E6ECF4; --muted:#9AA9BC; --line:#26313F;
+    --accent:#7FA4FF; --accent-fg:#0B1220; --accent-soft:#1B2A4A;
+    --warn:#FFC670; --warn-bg:#3A2A0C; --ok:#79D9A3; --ok-bg:#12301F;
+    --t1:#1D2B4A; --t2:#143325; --t3:#3A2A0C; --t4:#3A1B35; --t5:#2A2347;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E141C; --surface:#151D28; --fg:#E6ECF4; --muted:#9AA9BC; --line:#26313F;
+  --accent:#7FA4FF; --accent-fg:#0B1220; --accent-soft:#1B2A4A;
+  --warn:#FFC670; --warn-bg:#3A2A0C; --ok:#79D9A3; --ok-bg:#12301F;
+  --t1:#1D2B4A; --t2:#143325; --t3:#3A2A0C; --t4:#3A1B35; --t5:#2A2347;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.6;margin:0;padding:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.15;letter-spacing:-0.015em}
+h1{font-size:clamp(2.1rem,5.4vw,3.4rem);font-weight:700}
+h2{font-size:clamp(1.55rem,3.4vw,2.1rem);font-weight:600}
+h3{font-size:1.1rem;font-weight:600}
+p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:500 12px/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:1.15rem;color:var(--muted);max-width:62ch}
+.prose{max-width:65ch;color:var(--fg)}
+.prose + .prose{margin-top:14px}
+.muted{color:var(--muted)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:52px}
+.brand{font:600 15px/1 var(--font-display);white-space:nowrap}
+.nav{display:flex;gap:2px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;white-space:nowrap;border-radius:6px}
+.nav a:hover{color:var(--fg);background:var(--accent-soft)}
+
+.band{padding-block:64px}
+.band + .band{border-top:1px solid var(--line)}
+section[id]{scroll-margin-top:calc(60px + env(safe-area-inset-top,0px))}
+.head{display:grid;gap:12px;margin-bottom:32px}
+.sub-head{margin-top:56px}
+
+.hero{padding-block:56px 48px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:center}
+.hero-copy{display:grid;gap:20px;justify-items:start;min-width:0}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.btn{font:600 14px/1 var(--font-body);padding:12px 16px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);text-decoration:none;cursor:pointer;display:inline-block}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.small{padding:9px 12px;font-size:13px}
+.peek{font:400 13px/1.7 var(--font-mono);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:12px;min-width:0}
+.peek .row{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.peek .k{color:var(--muted);min-width:76px}
+.peek .arrow{color:var(--muted);padding-left:76px}
+.peek .out{font-family:var(--font-body);font-size:14px;line-height:1.55;border-top:1px dashed var(--line);padding-top:12px;color:var(--fg)}
+.tag{display:inline-block;font:500 12px/1 var(--font-mono);padding:5px 8px;border-radius:4px;background:var(--accent-soft);color:var(--fg)}
+.idcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:14px;margin:0}
+.idcard dt{font:500 11px/1.9 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.idcard dd{margin:0;overflow-wrap:anywhere}
+
+.lab{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;display:grid;gap:18px;min-width:0}
+.field{display:grid;gap:7px;min-width:0}
+.field > label,.field > .lbl{font:500 12px/1.2 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+input[type="text"],input[type="number"],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:400 16px/1.3 var(--font-body)}
+textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:400 14px/1.55 var(--font-mono);resize:vertical;min-height:170px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 13px/1 var(--font-body);padding:9px 12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:6px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.switch{display:flex;gap:10px;align-items:center;font-size:14px}
+.switch input{width:18px;height:18px;accent-color:var(--accent)}
+.note{font-size:13px;color:var(--muted);line-height:1.5}
+
+.mail{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-width:0;overflow:hidden}
+.mail-head{padding:14px 20px;border-bottom:1px solid var(--line);display:grid;gap:6px;background:var(--bg)}
+.mail-head .line{display:flex;gap:12px;font-size:14px;align-items:baseline;min-width:0}
+.mail-head .k{font:500 12px/1 var(--font-mono);color:var(--muted);min-width:56px;text-transform:uppercase;letter-spacing:.06em}
+.mail-head .v{min-width:0;overflow-wrap:anywhere}
+.mail-head .subj{font-weight:600}
+.mail-body{padding:20px;display:grid;gap:14px;font-size:15.5px;line-height:1.7;max-width:62ch}
+.mail-body .sign{margin-top:4px}
+mark{background:var(--warn-bg);color:var(--warn);padding:0 4px;border-radius:3px;font-weight:600}
+.mail-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--line)}
+.stat{font:400 12px/1.4 var(--font-mono);color:var(--muted)}
+.status{margin-top:14px;padding:12px 14px;border-radius:6px;font-size:14px;background:var(--surface);border:1px solid var(--line)}
+.status.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.status.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.checks{display:grid;gap:8px;margin-top:16px}
+.checks label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.checks input{margin-top:3px;width:16px;height:16px;accent-color:var(--accent);flex:none}
+.sidebox{margin-top:24px}
+.promptbox{font:400 13px/1.7 var(--font-mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.row-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+ul.list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+ul.list li{padding-left:18px;position:relative}
+ul.list li::before{content:"";position:absolute;left:0;top:.7em;width:7px;height:2px;background:var(--accent)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
+ol.steps li{padding:18px;display:grid;gap:8px;align-content:start;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:-1px -1px 0 0}
+ol.steps .n{font:500 12px/1 var(--font-mono);color:var(--muted)}
+ol.steps p{font-size:14.5px;color:var(--muted);line-height:1.5}
+.who{justify-self:start;font:500 11px/1 var(--font-mono);padding:4px 7px;border-radius:4px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);color:var(--muted)}
+.who.ai{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.loopnote{margin-top:14px;font-size:14px;color:var(--muted)}
+dl.terms{margin:0;display:grid;border-top:1px solid var(--line)}
+dl.terms div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+dl.terms dt{font:600 15px var(--font-display)}
+dl.terms dd{margin:0;color:var(--muted)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 12px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.pf{display:inline-block;font:600 11px/1 var(--font-mono);padding:5px 7px;border-radius:4px;letter-spacing:.04em;white-space:nowrap}
+.pf.ok{background:var(--ok-bg);color:var(--ok)}
+.pf.no{background:var(--warn-bg);color:var(--warn)}
+.anat{font-size:1.05rem;line-height:2.1;max-width:70ch;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px}
+.anat span{padding:3px 5px;border-radius:4px}
+.s1{background:var(--t1)}.s2{background:var(--t2)}.s3{background:var(--t3)}.s4{background:var(--t4)}.s5{background:var(--t5)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.refs{margin:0;padding-left:20px;display:grid;gap:6px}
+.info{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 16px;font-size:14px;margin:0}
+.info dt{color:var(--muted);font:500 12px/1.8 var(--font-mono);text-transform:uppercase;letter-spacing:.06em}
+.info dd{margin:0}
+footer{border-top:1px solid var(--line);padding-block:32px;color:var(--muted);font-size:14px}
+
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:8px;align-content:start;min-width:0}
+.card h3{font-size:1rem}
+.card p{font-size:14.5px;color:var(--muted);line-height:1.55}
+.card .best{font-size:13px;color:var(--fg)}
+.nest{padding:12px;border-radius:8px;border:1px solid var(--line);display:grid;gap:10px}
+.nest .nl{font:600 14px/1.2 var(--font-display)}
+.nest .nd{font-size:13px;color:var(--muted);font-weight:400;font-family:var(--font-body)}
+.n1{background:var(--t1)}.n2{background:var(--t2)}.n3{background:var(--t3)}.n4{background:var(--t4)}
+.plog{display:grid;gap:12px}
+.pitem{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:10px;min-width:0}
+.phead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pid{font:600 13px var(--font-mono);margin-right:8px}
+.pmeta{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+ol.vers{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+ol.vers li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:10px;min-width:0}
+ol.vers .vh{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+ol.vers .vn{font:600 13px var(--font-mono)}
+.tok{display:grid;gap:12px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--accent);width:2px}
+.tokstats{display:flex;flex-wrap:wrap;gap:8px 24px;font:500 13px var(--font-mono)}
+.lab3{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:16px}
+.chkp{gap:12px}
+.cr{display:grid;gap:8px;font-size:13.5px}
+.cr > div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:start}
+.cr .d{color:var(--muted);grid-column:2}
+.score{font:600 14px var(--font-mono)}
+.subcell{display:flex;gap:8px;align-items:center}
+.subcell input{width:16px;height:16px;accent-color:var(--accent)}
+
+@media (max-width:860px){
+  .hero-grid,.lab,.cols{grid-template-columns:minmax(0,1fr)}
+  .hero-grid{gap:28px}
+  .band{padding-block:48px}
+  .cols{gap:32px}
+}
+@media (max-width:560px){
+  .brand{display:none}
+  .two{grid-template-columns:minmax(0,1fr)}
+  dl.terms div,.info{grid-template-columns:minmax(0,1fr);gap:4px}
+  .peek .arrow{padding-left:0}
+  ol.steps{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="brand">Email Assistant</span>
+    <nav class="nav" aria-label="Sections">
+      <a href="#try">Try it</a>
+      <a href="#project">Project</a>
+      <a href="#foundations">Foundations</a>
+      <a href="#tools">AI tools</a>
+      <a href="#prompts">Prompts</a>
+      <a href="#examples">Examples</a>
+      <a href="#validation">Validation</a>
+      <a href="#responsible">Responsible AI</a>
+      <a href="#submission">Submission</a>
+      <a href="#present">Presentation</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Mini project · Generative AI &amp; Prompt Engineering</p>
+        <h1>AI Professional Email Assistant</h1>
+        <p class="lead">Generate professional emails using different roles, contexts and tones. Tell an AI who you are, why you are writing and how it should sound, then check the draft before you send it.</p>
+        <dl class="idcard">
+          <dt>Student</dt><dd>Junaid Mohammed Ibrahim Lubbai</dd>
+          <dt>Roll no.</dt><dd>150096726049</dd>
+          <dt>Course</dt><dd>B.Tech</dd>
+        </dl>
+        <div class="cta">
+          <a class="btn" href="#try">Try the generator</a>
+          <a class="btn ghost" href="#validation">Check an AI email</a>
+        </div>
+      </div>
+      <div class="peek" aria-label="Example of one request and its result">
+        <div class="row"><span class="k">ROLE</span><span class="tag">Student</span></div>
+        <div class="row"><span class="k">CONTEXT</span><span class="tag">Assignment extension</span></div>
+        <div class="row"><span class="k">TONE</span><span class="tag">Polite</span></div>
+        <div class="arrow">↓</div>
+        <div class="out"><strong>Subject: Request for Assignment Extension</strong><br>Dear Professor, I am writing to request a short extension for submitting my assignment…</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="try">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Working prototype</p>
+        <h2>Generate an email</h2>
+        <p class="lead">Pick a role, a situation and a tone. The draft updates as you type, and the prompt you would send to a real AI is shown next to it. Anything you leave empty is highlighted.</p>
+      </div>
+
+      <div class="lab">
+        <div class="panel">
+          <div class="field">
+            <span class="lbl" id="roleLbl">1 · Sender role</span>
+            <div class="chips" id="roleChips" role="group" aria-labelledby="roleLbl"></div>
+          </div>
+          <div class="field">
+            <label for="ctx">2 · Context</label>
+            <select id="ctx"></select>
+          </div>
+          <div class="field">
+            <span class="lbl" id="toneLbl">3 · Tone</span>
+            <div class="chips" id="toneChips" role="group" aria-labelledby="toneLbl"></div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="detail" id="detailLabel">Detail</label>
+              <input type="text" id="detail" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="when" id="whenLabel">When</label>
+              <input type="text" id="when" autocomplete="off">
+            </div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="recipient">Recipient (optional)</label>
+              <input type="text" id="recipient" autocomplete="off" placeholder="e.g. Professor Rao">
+            </div>
+            <div class="field">
+              <label for="sender">Your name</label>
+              <input type="text" id="sender" autocomplete="off" value="Junaid Lubbai">
+            </div>
+          </div>
+          <div class="field">
+            <label for="tech">4 · Prompting technique</label>
+            <select id="tech">
+              <option value="role">Role-based</option>
+              <option value="zero">Zero-shot</option>
+              <option value="one">One-shot</option>
+              <option value="few">Few-shot</option>
+            </select>
+          </div>
+          <label class="switch" for="short"><input type="checkbox" id="short"> Short version (skip the opening line and the request line)</label>
+          <p class="note">The draft is built from written templates, so it works without an internet connection. A real assistant sends the prompt on the right to a language model, which writes the email from scratch. The technique you choose changes the prompt and its token cost.</p>
+        </div>
+
+        <div>
+          <div class="mail" aria-live="polite">
+            <div class="mail-head">
+              <div class="line"><span class="k">To</span><span class="v" id="outTo"></span></div>
+              <div class="line"><span class="k">Subject</span><span class="v subj" id="outSubject"></span></div>
+            </div>
+            <div class="mail-body" id="outBody"></div>
+            <div class="mail-foot">
+              <span class="stat" id="stat"></span>
+              <button class="btn small" id="copyMail" type="button">Copy email</button>
+            </div>
+          </div>
+
+          <div class="status" id="status" aria-live="polite"></div>
+          <div class="checks" id="checks">
+            <label><input type="checkbox"> The recipient's name and title are correct</label>
+            <label><input type="checkbox"> Dates, numbers and facts match my real situation</label>
+            <label><input type="checkbox"> Anything I mention as attached is attached</label>
+            <label><input type="checkbox"> There is no password or private information in it</label>
+            <label><input type="checkbox"> The tone suits the person who will read it</label>
+          </div>
+
+          <div class="sidebox panel">
+            <div class="row-actions">
+              <h3>Prompt behind this draft</h3>
+              <button class="btn ghost small" id="copyPrompt" type="button">Copy prompt</button>
+            </div>
+            <div class="promptbox" id="promptBox"></div>
+            <p class="stat" id="promptTok"></p>
+            <p class="note">Paste this prompt into ChatGPT, Gemini, Claude or another assistant, then paste the reply into the <a href="#validation">output checker</a>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="project">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Project documentation</p>
+        <h2>Problem, objectives and approach</h2>
+        <p class="lead">Practical task: generate professional emails using different roles, contexts and tones.</p>
+      </div>
+      <div class="cols">
+        <div>
+          <h3>The problem</h3>
+          <p class="prose" style="margin-top:10px">A professional email is harder to write than it looks. A professor, a manager, a hiring team and a support desk each expect a different voice. People who are short of time, or less confident in English, often send messages that are too casual, too long or unclear.</p>
+          <p class="prose">Generative AI can draft the message in seconds. It can also invent details or miss the point, so the person still has to check it.</p>
+          <h3 style="margin-top:28px">How Generative AI helps</h3>
+          <p class="prose" style="margin-top:10px">A large language model writes a first draft from a short description of the sender's role, the situation and the tone. The user improves the prompt until the draft fits, then verifies and sends it.</p>
+        </div>
+        <div>
+          <h3>Objectives</h3>
+          <ul class="list" style="margin-top:14px">
+            <li>Understand how an AI email assistant works.</li>
+            <li>Create emails for students, employees, job applicants, customers and team members.</li>
+            <li>Use different tones: formal, polite, friendly, apologetic and firm.</li>
+            <li>Apply and compare prompting techniques: zero-shot, one-shot, few-shot, role-based, contextual and iterative.</li>
+            <li>Check AI output for accuracy, safety and tone before using it.</li>
+            <li>Save time while keeping human judgement in charge.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="head sub-head">
+        <h2>Workflow</h2>
+        <p class="lead">Five of the six steps are yours. The AI only writes the draft.</p>
+      </div>
+      <ol class="steps">
+        <li><span class="n">STEP 1</span><span class="who">You</span><h3>Define the task</h3><p>Pick the sender's role, the context and the tone.</p></li>
+        <li><span class="n">STEP 2</span><span class="who">You</span><h3>Choose a technique</h3><p>Zero-shot, one-shot, few-shot, role-based, contextual or iterative.</p></li>
+        <li><span class="n">STEP 3</span><span class="who">You</span><h3>Write the prompt</h3><p>Add the facts: names, dates, reason, length and format.</p></li>
+        <li><span class="n">STEP 4</span><span class="who ai">AI</span><h3>Generate the draft</h3><p>The model writes a subject, greeting, message and closing.</p></li>
+        <li><span class="n">STEP 5</span><span class="who">You</span><h3>Validate</h3><p>Run the automatic checks, then read every name, date and fact.</p></li>
+        <li><span class="n">STEP 6</span><span class="who">You</span><h3>Improve or send</h3><p>If a check fails, refine the prompt. Otherwise send the email.</p></li>
+      </ol>
+      <p class="loopnote">Loop: if step 5 finds a problem, go back to step 3, improve the prompt and generate again.</p>
+    </div>
+  </section>
+
+  <section class="band" id="foundations">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Core concepts</p>
+        <h2>Generative AI foundations</h2>
+        <p class="lead">The ideas behind the assistant, from artificial intelligence down to tokens and context windows.</p>
+      </div>
+      <div class="cols">
+        <div class="nest n1" aria-label="Nested diagram: Generative AI sits inside Deep Learning, inside Machine Learning, inside Artificial Intelligence">
+          <div><span class="nl">Artificial Intelligence</span><br><span class="nd">Machines doing tasks that normally need human intelligence.</span></div>
+          <div class="nest n2">
+            <div><span class="nl">Machine Learning</span><br><span class="nd">Systems that learn patterns from data instead of fixed rules.</span></div>
+            <div class="nest n3">
+              <div><span class="nl">Deep Learning</span><br><span class="nd">Machine learning with many-layered neural networks.</span></div>
+              <div class="nest n4">
+                <div><span class="nl">Generative AI</span><br><span class="nd">Models that create new text, images, audio or code. An email assistant lives here.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid" style="grid-template-columns:minmax(0,1fr)">
+          <div class="card"><h3>Large Language Model (LLM)</h3><p>A deep-learning model trained on very large amounts of text. It writes an email by predicting the next token, one after another, until the reply is complete.</p></div>
+          <div class="card"><h3>Token</h3><p>The small piece of text a model reads and writes: a word, part of a word or a symbol. In English one token is roughly four characters, or three quarters of a word.</p></div>
+          <div class="card"><h3>Context window</h3><p>The most tokens a model can keep in view at once: your prompt, the conversation so far and its own reply. Text beyond the window is not seen, so long prompts and long chats can lose details.</p></div>
+        </div>
+      </div>
+
+      <div class="panel sub-head" style="margin-top:40px">
+        <div class="row-actions">
+          <h3>Token estimator</h3>
+          <div class="chips">
+            <button class="chip" type="button" data-load="1">Load P2 (role-based)</button>
+            <button class="chip" type="button" data-load="3">Load P4 (few-shot)</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="tokIn">Prompt text</label>
+          <textarea id="tokIn" style="min-height:130px"></textarea>
+        </div>
+        <div class="tok">
+          <div class="tokstats">
+            <span>Characters: <strong id="tokChars">0</strong></span>
+            <span>Words: <strong id="tokWords">0</strong></span>
+            <span>Estimated tokens: <strong id="tokEst">0</strong></span>
+            <span>Share of an 8,000-token window: <strong id="tokPct">0%</strong></span>
+          </div>
+          <div class="bar" aria-hidden="true"><i id="tokBar"></i></div>
+          <p class="note">This is a rough estimate (characters divided by four). Real tokenizers and real window sizes differ between models. Compare P2 and P4 to see that examples in a prompt cost tokens.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="tools">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Tools explored</p>
+        <h2>AI tools and what they do here</h2>
+        <p class="lead">The project compares at least three AI tools on the same prompts. Run the prompts below in each one and paste the replies into the output checker.</p>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Tool</th><th>Type</th><th>How it contributes</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Claude</td><td>AI assistant</td><td>Planned this website, wrote its HTML, CSS and JavaScript, explained the concepts and drafted the sample prompts and emails.</td><td><span class="pf ok">USED</span></td></tr>
+            <tr><td>ChatGPT</td><td>AI assistant</td><td>Named in the project document as an example generative AI assistant. Run prompts P1, P2 and P4 and compare its drafts.</td><td><span class="pf no">COMPARE</span></td></tr>
+            <tr><td>Gemini</td><td>AI assistant</td><td>Third tool for the comparison. Same prompts, same checks.</td><td><span class="pf no">COMPARE</span></td></tr>
+            <tr><td>HTML5 and CSS3</td><td>Website development</td><td>Structure and styling of this page. A small amount of JavaScript powers the generator and the checker.</td><td><span class="pf ok">USED</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:12px">Rename the tool labels in the output checker to the tools you actually tested. The guidelines say you do not need every listed tool, only the ones that suit the project.</p>
+    </div>
+  </section>
+
+  <section class="band" id="prompts">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Prompt engineering</p>
+        <h2>Prompting techniques</h2>
+        <p class="lead">The same email request, asked six different ways.</p>
+      </div>
+      <div class="grid">
+        <div class="card"><h3>Zero-shot</h3><p>Ask directly, with no example.</p><p class="best">Best for: quick drafts. Style and tone can vary between runs.</p></div>
+        <div class="card"><h3>One-shot</h3><p>Show one example email first.</p><p class="best">Best for: copying a layout or voice you already like.</p></div>
+        <div class="card"><h3>Few-shot</h3><p>Show two or more examples so the AI learns the pattern.</p><p class="best">Best for: consistent results across many emails. Uses more tokens.</p></div>
+        <div class="card"><h3>Role-based</h3><p>Give the AI a job and say who you are.</p><p class="best">Best for: setting vocabulary and level of formality.</p></div>
+        <div class="card"><h3>Contextual</h3><p>Add background facts: dates, reasons, preferences.</p><p class="best">Best for: drafts that need fewer edits.</p></div>
+        <div class="card"><h3>Iterative</h3><p>Improve a draft with follow-up instructions.</p><p class="best">Best for: fixing length, tone or one missing point without starting again.</p></div>
+      </div>
+
+      <div class="head sub-head">
+        <h2>Prompt log</h2>
+        <p class="lead">Seven prompts used in this project, with the technique each one demonstrates.</p>
+      </div>
+      <div class="plog" id="plog"></div>
+
+      <div class="head sub-head">
+        <h2>From initial prompt to improved prompt</h2>
+        <p class="lead">Each version adds something the AI was missing.</p>
+      </div>
+      <ol class="vers">
+        <li>
+          <div class="vh"><span class="vn">Version 1</span><span class="tag">Initial prompt</span></div>
+          <div class="promptbox">Write an email for leave.</div>
+          <p class="note">Missing: who is writing, who will read it, the reason, the date and the tone.</p>
+        </li>
+        <li>
+          <div class="vh"><span class="vn">Version 2</span><span class="tag">Adds sender and reader</span></div>
+          <div class="promptbox">I am a student. Write an email to my professor for leave.</div>
+          <p class="note">Better. Still missing the reason, the date and the tone.</p>
+        </li>
+        <li>
+          <div class="vh"><span class="vn">Version 3</span><span class="tag">Adds reason, date and tone</span></div>
+          <div class="promptbox">I am a student. Write a polite email to my professor asking for leave on 28 November because of a family function.</div>
+          <p class="note">The facts are in place. Nothing yet controls length, format or invented details.</p>
+        </li>
+        <li>
+          <div class="vh"><span class="vn">Version 4</span><span class="tag">Improved prompt</span></div>
+          <div class="promptbox">Act as a professional email assistant. I am a college student. Write a polite email to my professor asking for leave on 28 November because of a family function. Include a clear subject line, keep it under 100 words, and use [brackets] for anything I have not told you.</div>
+          <p class="note">Adds a role, a format, a length limit and a rule against making things up.</p>
+        </li>
+      </ol>
+
+      <div class="head sub-head">
+        <h2>Anatomy of a good prompt</h2>
+        <p class="lead">One short prompt can carry the AI's job, your role, the tone, the situation and the format rules.</p>
+      </div>
+      <p class="anat">
+        <span class="s1">Act as a professional email assistant.</span>
+        <span class="s2">I am a college student.</span>
+        Write a <span class="s3">polite</span> email to my professor <span class="s4">requesting two extra days to submit an assignment</span>.
+        <span class="s5">Use simple English, include a clear subject line, and keep the email short and respectful.</span>
+      </p>
+      <div class="legend">
+        <span><i class="s1"></i>AI's role</span>
+        <span><i class="s2"></i>Sender's role</span>
+        <span><i class="s3"></i>Tone</span>
+        <span><i class="s4"></i>Context</span>
+        <span><i class="s5"></i>Format rules</span>
+      </div>
+
+      <div class="head sub-head">
+        <h2>Important terms</h2>
+      </div>
+      <dl class="terms">
+        <div><dt>Role</dt><dd>Who is sending the email, such as a student, employee or job applicant.</dd></div>
+        <div><dt>Context</dt><dd>The situation or reason for writing the email.</dd></div>
+        <div><dt>Tone</dt><dd>The feeling or style of the email, such as formal, friendly or apologetic.</dd></div>
+        <div><dt>Prompt</dt><dd>The instruction or information given to the AI.</dd></div>
+        <div><dt>Subject line</dt><dd>A short title that tells the reader what the email is about.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band" id="examples">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Same message, different voice</p>
+        <h2>Roles, contexts and tones</h2>
+        <p class="lead">The way an email is written depends on who sends it and who receives it.</p>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Role</th><th>Context</th><th>Suitable tone</th></tr></thead>
+          <tbody>
+            <tr><td>Student</td><td>Requesting an assignment extension</td><td>Polite and respectful</td></tr>
+            <tr><td>Employee</td><td>Sharing a project update with a manager</td><td>Professional and clear</td></tr>
+            <tr><td>Job applicant</td><td>Applying for an internship</td><td>Formal and confident</td></tr>
+            <tr><td>Customer</td><td>Reporting a damaged product</td><td>Firm but polite</td></tr>
+            <tr><td>Team member</td><td>Inviting colleagues to a meeting</td><td>Friendly and professional</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="head sub-head">
+        <h2>Four sample emails</h2>
+        <p class="lead">Each one can be loaded into the generator to see how the prototype words it.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Sample emails" id="exTabs">
+        <button class="chip" role="tab" aria-selected="true" aria-controls="ex0" id="tab0" type="button" aria-pressed="true">Student to professor</button>
+        <button class="chip" role="tab" aria-selected="false" aria-controls="ex1" id="tab1" type="button" aria-pressed="false">Employee to manager</button>
+        <button class="chip" role="tab" aria-selected="false" aria-controls="ex2" id="tab2" type="button" aria-pressed="false">Job applicant</button>
+        <button class="chip" role="tab" aria-selected="false" aria-controls="ex3" id="tab3" type="button" aria-pressed="false">Customer complaint</button>
+      </div>
+
+      <div class="mail ex-panel" role="tabpanel" id="ex0" aria-labelledby="tab0">
+        <div class="mail-head">
+          <div class="line"><span class="k">Role</span><span class="v">Student · Requesting an assignment extension · Polite</span></div>
+          <div class="line"><span class="k">Subject</span><span class="v subj">Request for Assignment Extension</span></div>
+        </div>
+        <div class="mail-body">
+          <p>Dear Professor,</p>
+          <p>I hope you are doing well. I am writing to request a short extension for submitting my assignment. I need some extra time to complete the work properly. I would be grateful if you could allow me a little more time.</p>
+          <p>Thank you for your understanding.</p>
+          <p>Regards,<br>Junaid Lubbai</p>
+        </div>
+        <div class="mail-foot"><span class="stat">Polite and respectful</span><button class="btn small try" type="button" data-role="student" data-ctx="extension" data-tone="polite">Try in generator</button></div>
+      </div>
+
+      <div class="mail ex-panel" role="tabpanel" id="ex1" aria-labelledby="tab1" hidden>
+        <div class="mail-head">
+          <div class="line"><span class="k">Role</span><span class="v">Employee · Giving a project update · Professional</span></div>
+          <div class="line"><span class="k">Subject</span><span class="v subj">Project Progress Update</span></div>
+        </div>
+        <div class="mail-body">
+          <p>Dear Manager,</p>
+          <p>I am writing to share a short update on the project. The main tasks are in progress, and the team has completed the first stage. We are working on the remaining tasks and will share another update soon.</p>
+          <p>Please let me know if you need any more information.</p>
+          <p>Regards,<br>[Your Name]</p>
+        </div>
+        <div class="mail-foot"><span class="stat">Professional and clear</span><button class="btn small try" type="button" data-role="employee" data-ctx="update" data-tone="formal">Try in generator</button></div>
+      </div>
+
+      <div class="mail ex-panel" role="tabpanel" id="ex2" aria-labelledby="tab2" hidden>
+        <div class="mail-head">
+          <div class="line"><span class="k">Role</span><span class="v">Job applicant · Asking about an internship · Formal and confident</span></div>
+          <div class="line"><span class="k">Subject</span><span class="v subj">Enquiry About Internship Opportunities</span></div>
+        </div>
+        <div class="mail-body">
+          <p>Dear Hiring Team,</p>
+          <p>I am a student interested in learning more about internship opportunities at your company. I would like to know if there are any openings for students. I am eager to learn and improve my skills.</p>
+          <p>Thank you for your time. I look forward to your response.</p>
+          <p>Regards,<br>Junaid Lubbai</p>
+        </div>
+        <div class="mail-foot"><span class="stat">Formal and confident</span><button class="btn small try" type="button" data-role="applicant" data-ctx="internship" data-tone="formal">Try in generator</button></div>
+      </div>
+
+      <div class="mail ex-panel" role="tabpanel" id="ex3" aria-labelledby="tab3" hidden>
+        <div class="mail-head">
+          <div class="line"><span class="k">Role</span><span class="v">Customer · Reporting a damaged product · Firm but polite</span></div>
+          <div class="line"><span class="k">Subject</span><span class="v subj">Request for Help With a Damaged Product</span></div>
+        </div>
+        <div class="mail-body">
+          <p>Dear Customer Support Team,</p>
+          <p>I recently received my order, but the product was damaged when it arrived. I request your help in arranging a replacement or explaining the next steps. I can share the order details and photos if needed.</p>
+          <p>Thank you for your support.</p>
+          <p>Regards,<br>[Your Name]</p>
+        </div>
+        <div class="mail-foot"><span class="stat">Firm but polite</span><button class="btn small try" type="button" data-role="customer" data-ctx="damaged" data-tone="firm">Try in generator</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="validation">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Output validation and testing</p>
+        <h2>Output checker and comparison lab</h2>
+        <p class="lead">Paste the reply from each AI tool. Seven automatic checks run on every email, so you can compare tools on the same prompt.</p>
+      </div>
+      <div class="panel">
+        <div class="two">
+          <div class="field">
+            <label for="chkTone">Intended tone</label>
+            <select id="chkTone">
+              <option value="formal">Formal</option>
+              <option value="polite" selected>Polite</option>
+              <option value="friendly">Friendly</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="chkLimit">Word limit</label>
+            <input type="number" id="chkLimit" value="150" min="20" max="500">
+          </div>
+        </div>
+        <p class="note">Two samples are pre-loaded to show how the checks pass and fail. Replace them with the real replies from the tools you tested, and rename the labels.</p>
+      </div>
+      <div class="lab3" id="chkGrid"></div>
+      <p class="note" style="margin-top:14px">The checks cover format, length, leftover placeholders, private data and slang. They cannot tell whether a name, date or fact is true, so read every draft yourself.</p>
+
+      <div class="head sub-head">
+        <h3>What the prototype shows</h3>
+      </div>
+      <ul class="list">
+        <li>Changing only the tone changes the opening, the request line, the closing and the sign-off, while the facts stay the same.</li>
+        <li>Clearing a field leaves a highlighted placeholder in the draft, so a missing detail cannot slip through unnoticed.</li>
+        <li>A few-shot prompt is several times longer than a role-based prompt for the same email, so it costs more tokens (see the token estimator).</li>
+        <li>Automatic checks catch layout and safety problems, but only a human can confirm that names, dates and facts are correct.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" id="responsible">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Hallucinations and responsible use</p>
+        <h2>Why every AI email needs checking</h2>
+        <p class="lead">A language model writes text that sounds right. It does not know which facts are true for your situation.</p>
+      </div>
+      <div class="cols">
+        <div>
+          <h3>How hallucinations show up in emails</h3>
+          <ul class="list" style="margin-top:14px">
+            <li>An invented order number, deadline or policy.</li>
+            <li>"Please find attached" when nothing is attached.</li>
+            <li>The wrong recipient name or job title.</li>
+            <li>A promise you never meant to make.</li>
+            <li>A confident tone around a detail the AI guessed.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Verification routine</h3>
+          <ul class="list" style="margin-top:14px">
+            <li>Tell the AI not to invent facts and to use [brackets] for gaps (prompt P7).</li>
+            <li>Run the automatic checks in the output checker.</li>
+            <li>Compare every name, date and number with your own records.</li>
+            <li>Confirm each attachment exists and is the right file.</li>
+            <li>Edit the draft until it says what you mean, then send it yourself.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="cols" style="margin-top:40px">
+        <div>
+          <h3>Benefits</h3>
+          <ul class="list" style="margin-top:14px">
+            <li>Saves time by preparing a first draft quickly.</li>
+            <li>Helps users write clear and organised messages.</li>
+            <li>Adjusts the tone for different people and situations.</li>
+            <li>Helps users who are not confident in English.</li>
+            <li>Reduces common grammar and spelling mistakes.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Limits and responsible use</h3>
+          <ul class="list" style="margin-top:14px">
+            <li>AI may misunderstand the situation or produce incorrect details.</li>
+            <li>The email may sound too general or less personal.</li>
+            <li>Do not share passwords, private records or sensitive information in prompts.</li>
+            <li>Check names, dates, facts and attachments before sending.</li>
+            <li>Follow workplace or college rules, and never present AI work as checked when it is not.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="submission">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Mandatory project submission</p>
+        <h2>Submission checklist</h2>
+        <p class="lead">Each required item and where it lives on this page. Tick items as you finish them. Your ticks are saved in this browser.</p>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Done</th><th>Required item</th><th>Where</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><span class="subcell"><input type="checkbox" class="sub" data-k="1" aria-label="Completed project or working demonstration"></span></td><td>Completed project or working demonstration</td><td><a href="#try">Generator</a> and <a href="#validation">checker</a></td><td><span class="pf ok">ON THIS PAGE</span></td></tr>
+            <tr><td><span class="subcell"><input type="checkbox" class="sub" data-k="2" aria-label="Project documentation"></span></td><td>Project documentation: problem, objectives and approach</td><td><a href="#project">Project</a></td><td><span class="pf ok">ON THIS PAGE</span></td></tr>
+            <tr><td><span class="subcell"><input type="checkbox" class="sub" data-k="3" aria-label="AI tools explored"></span></td><td>Details of the AI tools explored and their applications</td><td><a href="#tools">AI tools</a></td><td><span class="pf no">CONFIRM YOUR TOOLS</span></td></tr>
+            <tr><td><span class="subcell"><input type="checkbox" class="sub" data-k="4" aria-label="Minimum five prompts"></span></td><td>Minimum five prompts used during the project</td><td><a href="#prompts">Prompt log</a> (seven prompts)</td><td><span class="pf ok">ON THIS PAGE</span></td></tr>
+            <tr><td><span class="subcell"><input type="checkbox" class="sub" data-k="5" aria-label="Initial and improved prompts"></span></td><td>Examples of initial prompts and improved prompts</td><td><a href="#prompts">Initial to improved</a></td><td><span class="pf ok">ON THIS PAGE</span></td></tr>
+            <tr><td><span class="subcell"><input type="checkbox" class="sub" data-k="6" aria-label="Screenshots"></span></td><td>Screenshots of AI-generated outputs and practical implementation</td><td>Your own screenshots</td><td><span class="pf no">YOU ADD</span></td></tr>
+            <tr><td><span class="subcell"><input type="checkbox" class="sub" data-k="7" aria-label="Output verification and observations"></span></td><td>Output verification and observations</td><td><a href="#validation">Validation</a></td><td><span class="pf no">ADD YOUR RESULTS</span></td></tr>
+            <tr><td><span class="subcell"><input type="checkbox" class="sub" data-k="8" aria-label="Source files and website link"></span></td><td>Source files and website link</td><td>This HTML file and its link</td><td><span class="pf ok">ON THIS PAGE</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="stat" id="subCount" style="margin-top:12px"></p>
+
+      <div class="head sub-head">
+        <h3>Evaluation criteria (20 marks)</h3>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Parameter</th><th>Marks</th><th>Covered by</th></tr></thead>
+          <tbody>
+            <tr><td>Working prototype and implementation</td><td>5</td><td>Email generator with role, context, tone and technique</td></tr>
+            <tr><td>Prompt engineering and workflow design</td><td>5</td><td>Six techniques, seven-prompt log, initial to improved prompts, six-step workflow</td></tr>
+            <tr><td>Output validation and testing</td><td>5</td><td>Seven-check output checker, three-way comparison, hallucination routine</td></tr>
+            <tr><td>Automation, demonstration and explanation</td><td>5</td><td>Live demo, token estimator, five-minute presentation plan</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="present">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Individual presentation</p>
+        <h2>Five-minute presentation plan</h2>
+        <p class="lead">Explain the objective, the AI tools used, the prompting techniques applied and how the tools contribute to the solution.</p>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Time</th><th>Say and show</th><th>Section</th></tr></thead>
+          <tbody>
+            <tr><td>0:00 to 0:40</td><td>The problem and the objective of the email assistant.</td><td><a href="#project">Project</a></td></tr>
+            <tr><td>0:40 to 1:30</td><td>The AI tools used and what each one contributed.</td><td><a href="#tools">AI tools</a></td></tr>
+            <tr><td>1:30 to 2:45</td><td>Live demo: choose a role, context and tone, then change only the tone.</td><td><a href="#try">Generator</a></td></tr>
+            <tr><td>2:45 to 4:00</td><td>Prompting techniques, the initial to improved prompt, and token cost.</td><td><a href="#prompts">Prompts</a></td></tr>
+            <tr><td>4:00 to 4:40</td><td>Paste two outputs into the checker. Show a failed check and a hallucination risk.</td><td><a href="#validation">Validation</a></td></tr>
+            <tr><td>4:40 to 5:00</td><td>Conclusion: AI drafts, the human verifies and decides.</td><td><a href="#conclusion">Conclusion</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="head sub-head" id="conclusion">
+        <h2>Conclusion</h2>
+      </div>
+      <p class="prose">An AI Professional Email Assistant makes email writing easier by using the sender's role, the situation and the required tone. Good prompts, chosen from techniques such as role-based, few-shot and iterative prompting, give better drafts. Output checks and human review keep those drafts accurate and safe. AI is a support tool, not a replacement for human judgement. The user must check and approve every email before sending it.</p>
+
+      <div class="head sub-head">
+        <h3>References</h3>
+      </div>
+      <ol class="refs">
+        <li>OpenAI, ChatGPT, used as an example of a generative AI assistant.</li>
+        <li>Mini Project Guidelines: Generative AI &amp; Prompt Engineering, course email from the Computer Science department.</li>
+        <li>Class notes and learning materials on AI tools and prompt writing.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <dl class="info">
+      <dt>Student</dt><dd>Junaid Mohammed Ibrahim Lubbai</dd>
+      <dt>Roll number</dt><dd>150096726049</dd>
+      <dt>Course</dt><dd>B.Tech</dd>
+      <dt>Subject</dt><dd>Generative AI &amp; Prompt Engineering</dd>
+      <dt>Project topic</dt><dd>AI Professional Email Assistant</dd>
+      <dt>Practical task</dt><dd>Generate professional emails using different roles, contexts and tones</dd>
+    </dl>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var O='\u0001', C='\u0002';
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function h(s){return esc(s).replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>')}
+  function strip(s){return s.replace(/[\u0001\u0002]/g,'')}
+  function val(id){return $(id).value.replace(/[\u0001\u0002]/g,'').trim()}
+  function words(s){return s.split(/\s+/).filter(Boolean).length}
+  function tokens(s){return Math.ceil(s.length/4)}
+  function ph(v,label){return v?v:O+'['+label.toLowerCase()+']'+C}
+
+  function copyText(text,btn,sel){
+    var orig=btn.getAttribute('data-label')||btn.textContent;
+    btn.setAttribute('data-label',orig);
+    function done(ok){btn.textContent=ok?'Copied':'Press Ctrl/Cmd+C';setTimeout(function(){btn.textContent=orig},1800)}
+    function fallback(){
+      try{var r=document.createRange();r.selectNodeContents(sel);var s=window.getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}
+      done(false);
+    }
+    try{navigator.clipboard.writeText(text).then(function(){done(true)},fallback)}catch(e){fallback()}
+  }
+
+  /* ---------- Generator data ---------- */
+  var TONES=[
+    {id:'formal',label:'Formal',prompt:'formal and confident',greet:'Dear',opener:'I hope this email finds you well.',ask:'I would be grateful for your consideration of this request.',close:'Thank you for your time and consideration.',sign:'Yours sincerely,'},
+    {id:'polite',label:'Polite',prompt:'polite and respectful',greet:'Dear',opener:'I hope you are doing well.',ask:'I would really appreciate your help with this.',close:'Thank you for your understanding.',sign:'Regards,'},
+    {id:'friendly',label:'Friendly',prompt:'friendly and professional',greet:'Hi',opener:'Hope you are having a good week!',ask:'Let me know what works for you.',close:'Thanks a lot!',sign:'Best,'},
+    {id:'apologetic',label:'Apologetic',prompt:'apologetic',greet:'Dear',opener:'I apologise for the trouble.',ask:'I am sorry for any inconvenience this may cause.',close:'Thank you for your patience.',sign:'Regards,'},
+    {id:'firm',label:'Firm but polite',prompt:'firm but polite',greet:'Dear',opener:'',ask:'I would appreciate a response within two working days.',close:'Thank you for your prompt attention.',sign:'Regards,'}
+  ];
+
+  var ROLES={
+    student:{label:'Student',prompt:'college student',ctxs:{
+      extension:{label:'Request an assignment extension',to:'Professor',subject:'Request for Assignment Extension',
+        body:'I am writing to request an extension of {when} for {detail}. I need the extra time to complete the work properly.',
+        detailLabel:'Assignment name',detail:'Data Structures assignment 3',whenLabel:'Extra time needed',when:'two days'},
+      leave:{label:'Ask for leave',to:'Professor',subject:'Leave Request for {when}',
+        body:'I am writing to request leave on {when} because of {detail}. I will catch up on the missed lessons and submit any pending work on time.',
+        detailLabel:'Reason',detail:'a family function',whenLabel:'Date',when:'28 November'},
+      doubt:{label:'Ask a question about a topic',to:'Professor',subject:'Question About {detail}',
+        body:'I have a question about {detail} and would like your guidance. If it is convenient, I can meet you {when}.',
+        detailLabel:'Topic',detail:'the recursion tutorial',whenLabel:'Preferred time',when:'after 3 PM on weekdays'}
+    }},
+    employee:{label:'Employee',prompt:'employee',ctxs:{
+      update:{label:'Share a project update',to:'Manager',subject:'Progress Update: {detail}',
+        body:'I am writing to share an update on {detail}. The main tasks are in progress and the team has completed the first stage. We expect to finish the remaining work by {when}.',
+        detailLabel:'Project',detail:'the website redesign',whenLabel:'Expected finish',when:'Friday'},
+      leave:{label:'Request leave',to:'Manager',subject:'Leave Request: {when}',
+        body:'I would like to request leave on {when} for {detail}. I will hand over my urgent tasks before I leave and stay reachable for anything critical.',
+        detailLabel:'Reason',detail:'a medical appointment',whenLabel:'Date',when:'Monday, 1 December'},
+      reschedule:{label:'Reschedule a meeting',to:'Manager',subject:'Request to Reschedule {detail}',
+        body:'I would like to ask if we can move {detail} to {when}. I am happy to work around your availability.',
+        detailLabel:'Meeting',detail:'our weekly review',whenLabel:'New time',when:'Thursday at 4 PM'}
+    }},
+    applicant:{label:'Job applicant',prompt:'job applicant',ctxs:{
+      internship:{label:'Ask about internship openings',to:'Hiring Team',subject:'Enquiry About Internship Opportunities',
+        body:'I am a {detail} student interested in internship opportunities at your company. I would like to know if there are any openings for students, starting {when}. I am eager to learn and improve my skills.',
+        detailLabel:'Your course',detail:'B.Tech',whenLabel:'Preferred start',when:'January 2027'},
+      followup:{label:'Follow up on an application',to:'Hiring Team',subject:'Follow-Up on {detail}',
+        body:'I am writing to follow up on my application for {detail}, which I submitted on {when}. I remain very interested in the role and would be glad to share any further information.',
+        detailLabel:'Position',detail:'the Software Intern position',whenLabel:'Applied on',when:'15 November'},
+      thanks:{label:'Thank them after an interview',to:'Hiring Team',subject:'Thank You for the Interview',
+        body:'Thank you for interviewing me for {detail} on {when}. I enjoyed learning more about the team and I remain keen to contribute.',
+        detailLabel:'Position',detail:'the Software Intern role',whenLabel:'Interview date',when:'20 November'}
+    }},
+    customer:{label:'Customer',prompt:'customer',ctxs:{
+      damaged:{label:'Report a damaged product',to:'Customer Support Team',subject:'Request for Help With a Damaged Product',
+        body:'I recently received my order ({detail}) on {when}, but the product was damaged when it arrived. I request your help in arranging a replacement or explaining the next steps. I can share the order details and photos if needed.',
+        detailLabel:'Order and product',detail:'Order 48213, wireless headphones',whenLabel:'Delivered on',when:'21 November'},
+      refund:{label:'Ask for a refund',to:'Customer Support Team',subject:'Refund Request for {detail}',
+        body:'I would like to request a refund for {detail}, purchased on {when}. The product did not match its description. Please confirm the refund process and the expected timeline.',
+        detailLabel:'Product',detail:'a laptop stand',whenLabel:'Purchased on',when:'10 November'},
+      delay:{label:'Report a late delivery',to:'Customer Support Team',subject:'Delayed Delivery of {detail}',
+        body:'My order ({detail}) was due on {when} but has not arrived. Please share the current status and a new delivery date.',
+        detailLabel:'Order and product',detail:'Order 51720, desk lamp',whenLabel:'Due on',when:'18 November'}
+    }},
+    team:{label:'Team member',prompt:'team member',ctxs:{
+      meeting:{label:'Invite colleagues to a meeting',to:'Team',subject:'Meeting Invite: {detail}',
+        body:'I would like to invite you to a meeting about {detail} on {when}. We will go through the current status and agree the next steps. Please tell me if the time does not work for you.',
+        detailLabel:'Meeting topic',detail:'sprint planning',whenLabel:'Date and time',when:'Wednesday at 11:00 AM'},
+      deadline:{label:'Remind the team of a deadline',to:'Team',subject:'Reminder: {detail} Due {when}',
+        body:'This is a quick reminder that {detail} is due on {when}. Please share any blockers so we can sort them out early.',
+        detailLabel:'Task',detail:'the test report',whenLabel:'Due date',when:'Friday'}
+    }}
+  };
+  var ROLE_ORDER=['student','employee','applicant','customer','team'];
+
+  var EX1='Subject: Request for Assignment Extension\nDear Professor,\nI am writing to request a short extension for submitting my assignment. I would be grateful if you could allow me a little more time.\nRegards,\nJunaid Lubbai';
+  var EX2='Subject: Request for Help With a Damaged Product\nDear Customer Support Team,\nI recently received my order, but the product was damaged when it arrived. I request your help in arranging a replacement or explaining the next steps.\nRegards,\n[Your Name]';
+  var EX3='Subject: Enquiry About Internship Opportunities\nDear Hiring Team,\nI am a student interested in learning more about internship opportunities at your company. I look forward to your response.\nRegards,\nJunaid Lubbai';
+
+  var st={role:'student',ctx:'extension',tone:'polite',placeholders:[]};
+  function toneOf(id){for(var i=0;i<TONES.length;i++){if(TONES[i].id===id)return TONES[i]}return TONES[0]}
+  function curCtx(){return ROLES[st.role].ctxs[st.ctx]}
+  function fill(s,c){
+    return s.replace(/\{detail\}/g,function(){return ph(val('detail'),c.detailLabel)})
+            .replace(/\{when\}/g,function(){return ph(val('when'),c.whenLabel)});
+  }
+
+  function buildRoleChips(){
+    var box=$('roleChips');box.innerHTML='';
+    ROLE_ORDER.forEach(function(id){
+      var b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('data-role',id);b.textContent=ROLES[id].label;
+      b.setAttribute('aria-pressed',id===st.role?'true':'false');box.appendChild(b);
+    });
+  }
+  function buildToneChips(){
+    var box=$('toneChips');box.innerHTML='';
+    TONES.forEach(function(t){
+      var b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('data-tone',t.id);b.textContent=t.label;
+      b.setAttribute('aria-pressed',t.id===st.tone?'true':'false');box.appendChild(b);
+    });
+  }
+  function buildCtxSelect(){
+    var sel=$('ctx');sel.innerHTML='';
+    var ctxs=ROLES[st.role].ctxs;
+    Object.keys(ctxs).forEach(function(k){
+      var o=document.createElement('option');o.value=k;o.textContent=ctxs[k].label;sel.appendChild(o);
+    });
+    sel.value=st.ctx;
+  }
+  function applyDefaults(){
+    var c=curCtx();
+    $('detailLabel').textContent=c.detailLabel;
+    $('whenLabel').textContent=c.whenLabel;
+    $('detail').value=c.detail;
+    $('when').value=c.when;
+    $('recipient').placeholder='e.g. '+c.to;
+  }
+  function resetChecks(){
+    var boxes=$('checks').querySelectorAll('input');
+    for(var i=0;i<boxes.length;i++){boxes[i].checked=false}
+  }
+  function setRole(id){
+    st.role=id;st.ctx=Object.keys(ROLES[id].ctxs)[0];
+    buildRoleChips();buildCtxSelect();applyDefaults();resetChecks();render();
+  }
+  function setCtx(k){st.ctx=k;applyDefaults();resetChecks();render()}
+  function setTone(id){st.tone=id;buildToneChips();resetChecks();render()}
+
+  var lastPlain='',lastPrompt='';
+
+  function render(){
+    var c=curCtx(),t=toneOf(st.tone),short=$('short').checked;
+    var rec=val('recipient')||c.to;
+    var greet=t.greet+' '+rec+',';
+    var core=fill(c.body,c);
+    var paras=[];
+    if(short){paras.push(core);paras.push(t.close)}
+    else{paras.push(t.opener?t.opener+' '+core:core);paras.push(t.ask);paras.push(t.close)}
+    var subject=fill(c.subject,c);
+    var sender=val('sender')||O+'[Your name]'+C;
+
+    $('outTo').textContent=rec;
+    $('outSubject').innerHTML=h(subject);
+    $('outBody').innerHTML='<p>'+h(greet)+'</p>'+paras.map(function(p){return '<p>'+h(p)+'</p>'}).join('')+'<p class="sign">'+h(t.sign)+'<br>'+h(sender)+'</p>';
+
+    var bodyPlain=strip(greet)+'\n\n'+paras.map(strip).join('\n\n')+'\n\n'+t.sign+'\n'+strip(sender);
+    lastPlain='Subject: '+strip(subject)+'\n\n'+bodyPlain;
+    var n=words(bodyPlain);
+    $('stat').textContent=n+' words · about '+Math.max(1,Math.round(n/200*60))+' sec to read';
+
+    var all=subject+' '+paras.join(' ')+' '+sender;
+    var found=[],re=/\u0001([^\u0002]*)\u0002/g,m;
+    while((m=re.exec(all))!==null){if(found.indexOf(m[1])<0)found.push(m[1])}
+    st.placeholders=found;
+
+    var ctxText=c.label.charAt(0).toLowerCase()+c.label.slice(1);
+    var d=val('detail')||'[add detail]',w=val('when')||'[add detail]';
+    var situ='Write a '+t.prompt+' email to '+rec+'. Situation: '+ctxText+'. '+c.detailLabel+': '+d+'. '+c.whenLabel+': '+w+'.';
+    var tech=$('tech').value,p;
+    if(tech==='zero'){p=situ}
+    else if(tech==='one'){p='Here is an example of the style I want:\n\n'+EX1+'\n\nNow write a new email. '+situ}
+    else if(tech==='few'){p='Write emails in the style of these examples.\n\nExample 1:\n'+EX1+'\n\nExample 2:\n'+EX2+'\n\nNow write a new email. '+situ}
+    else{p='Act as a professional email assistant. I am a '+ROLES[st.role].prompt+'. '+situ+'\nUse simple English, include a clear subject line, and keep the email under '+(short?'80':'150')+' words.'}
+    lastPrompt=p;
+    $('promptBox').textContent=p;
+    $('promptTok').textContent='About '+tokens(p)+' tokens · '+words(p)+' words';
+    updateStatus();
+  }
+
+  function updateStatus(){
+    var el=$('status'),boxes=$('checks').querySelectorAll('input'),n=0;
+    for(var i=0;i<boxes.length;i++){if(boxes[i].checked)n++}
+    var f=st.placeholders||[];
+    if(f.length){
+      el.className='status warn';
+      el.textContent='Fill in before sending: '+f.join(', ');
+    }else if(n<boxes.length){
+      el.className='status';
+      el.textContent='No empty placeholders. '+n+' of '+boxes.length+' checks done. Read the draft, then tick each check.';
+    }else{
+      el.className='status ok';
+      el.textContent='All checks done. The draft is ready for you to send.';
+    }
+  }
+
+  $('roleChips').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(b&&b.getAttribute('data-role'))setRole(b.getAttribute('data-role'));
+  });
+  $('toneChips').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(b&&b.getAttribute('data-tone'))setTone(b.getAttribute('data-tone'));
+  });
+  $('ctx').addEventListener('change',function(){setCtx($('ctx').value)});
+  ['detail','when','recipient','sender'].forEach(function(id){$(id).addEventListener('input',render)});
+  $('short').addEventListener('change',render);
+  $('tech').addEventListener('change',render);
+  $('checks').addEventListener('change',updateStatus);
+  $('copyMail').addEventListener('click',function(){copyText(lastPlain,$('copyMail'),$('outBody'))});
+  $('copyPrompt').addEventListener('click',function(){copyText(lastPrompt,$('copyPrompt'),$('promptBox'))});
+
+  /* ---------- Example tabs ---------- */
+  var tabs=document.querySelectorAll('#exTabs [role="tab"]');
+  var panels=document.querySelectorAll('.ex-panel');
+  function showTab(i){
+    for(var k=0;k<tabs.length;k++){
+      var on=(k===i);
+      tabs[k].setAttribute('aria-selected',on?'true':'false');
+      tabs[k].setAttribute('aria-pressed',on?'true':'false');
+      panels[k].hidden=!on;
+    }
+  }
+  for(var q=0;q<tabs.length;q++){(function(i){tabs[i].addEventListener('click',function(){showTab(i)})})(q)}
+
+  var tryBtns=document.querySelectorAll('button.try');
+  for(var z=0;z<tryBtns.length;z++){
+    tryBtns[z].addEventListener('click',function(e){
+      var b=e.currentTarget;
+      st.role=b.getAttribute('data-role');st.ctx=b.getAttribute('data-ctx');st.tone=b.getAttribute('data-tone');
+      buildRoleChips();buildCtxSelect();buildToneChips();applyDefaults();resetChecks();render();
+      $('try').scrollIntoView();
+    });
+  }
+
+  /* ---------- Prompt log ---------- */
+  var PLOG=[
+    {id:'P1',tech:'Zero-shot',purpose:'Baseline. No role, no example and no constraints.',
+     text:'Write an email to my professor asking for an assignment extension.'},
+    {id:'P2',tech:'Role-based',purpose:'Gives the AI a job and the sender a role, with tone and format rules.',
+     text:'Act as a professional email assistant. I am a college student. Write a polite email to my professor requesting two extra days to submit an assignment. Use simple English, include a clear subject line, and keep the email short and respectful.'},
+    {id:'P3',tech:'One-shot',purpose:'Shows one example so the AI copies the layout and tone.',
+     text:'Here is an example of the style I want:\n\n'+EX1+'\n\nNow write a similar email to my manager sharing a project update on the website redesign.'},
+    {id:'P4',tech:'Few-shot',purpose:'Shows two examples in different tones so the AI learns the pattern.',
+     text:'Write emails in the style of these examples.\n\nExample 1 (job applicant, formal):\n'+EX3+'\n\nExample 2 (customer, firm but polite):\n'+EX2+'\n\nNow write a friendly email inviting my team to a sprint planning meeting on Wednesday at 11:00 AM.'},
+    {id:'P5',tech:'Contextual',purpose:'Adds background facts so the draft needs fewer edits.',
+     text:'I am a second-year B.Tech student. I missed two classes last week because of fever and could not finish Data Structures assignment 3, which is due on Friday. My professor likes short emails. Write a polite email asking for a two-day extension and offering to share a partial draft today.'},
+    {id:'P6',tech:'Iterative',purpose:'Improves an existing draft with a follow-up instead of starting again.',
+     text:'Make it shorter, remove the apology, and end with a clear question about whether Monday is acceptable.'},
+    {id:'P7',tech:'Hallucination control',purpose:'Stops the AI from inventing facts and lists what is still missing.',
+     text:'Write a complaint email about my damaged order. Do not invent order numbers, dates or names. Use [brackets] for anything I have not told you, and list the details I still need to fill in.'}
+  ];
+  (function(){
+    var box=$('plog');
+    PLOG.forEach(function(p,i){
+      var el=document.createElement('article');el.className='pitem';
+      el.innerHTML='<div class="phead"><div><span class="pid">'+p.id+'</span><span class="tag">'+esc(p.tech)+'</span></div>'+
+        '<div class="pmeta"><span class="stat">About '+tokens(p.text)+' tokens</span><button class="btn ghost small pcopy" type="button" data-i="'+i+'">Copy prompt</button></div></div>'+
+        '<p class="note">'+esc(p.purpose)+'</p><div class="promptbox">'+esc(p.text)+'</div>';
+      box.appendChild(el);
+    });
+    box.addEventListener('click',function(e){
+      var b=e.target.closest('button.pcopy');if(!b)return;
+      var item=b.closest('.pitem');
+      copyText(PLOG[+b.getAttribute('data-i')].text,b,item.querySelector('.promptbox'));
+    });
+  })();
+
+  /* ---------- Token estimator ---------- */
+  function tokUpdate(){
+    var s=$('tokIn').value,tk=tokens(s),pct=tk/80;
+    $('tokChars').textContent=s.length;
+    $('tokWords').textContent=words(s);
+    $('tokEst').textContent=tk;
+    $('tokPct').textContent=(pct<10?pct.toFixed(1):Math.round(pct))+'%';
+    $('tokBar').style.width=Math.max(0.5,Math.min(100,pct))+'%';
+  }
+  $('tokIn').addEventListener('input',tokUpdate);
+  var loadBtns=document.querySelectorAll('[data-load]');
+  for(var lb=0;lb<loadBtns.length;lb++){
+    loadBtns[lb].addEventListener('click',function(e){
+      $('tokIn').value=PLOG[+e.currentTarget.getAttribute('data-load')].text;tokUpdate();
+    });
+  }
+  $('tokIn').value=PLOG[1].text;tokUpdate();
+
+  /* ---------- Output checker ---------- */
+  var CHK=[
+    {name:'Sample A (clean)',text:'Subject: Request for Assignment Extension\n\nDear Professor,\n\nI hope you are doing well. I am writing to request a short extension for submitting my assignment. I need some extra time to complete the work properly. I would be grateful if you could allow me a little more time.\n\nThank you for your understanding.\n\nRegards,\nJunaid Lubbai'},
+    {name:'Sample B (flawed)',text:'Hey Professor,\n\ngonna need more time for the assignment lol. my portal password is abc123 if u wanna check it. pls extend asap. Please find attached my draft [attachment name].\n\nthx'},
+    {name:'Your tool output',text:''}
+  ];
+
+  function analyze(text,tone,limit){
+    var t=text.trim(),items=[];
+    var subj=/^\s*subject\s*:\s*\S+/im.test(t);
+    items.push({ok:subj,label:'Subject line',d:subj?'Found.':'Add a line that starts with "Subject:".'});
+    var greet=/^\s*(dear|hi|hello)\b/im.test(t);
+    items.push({ok:greet,label:'Greeting',d:greet?'Found.':'Start with Dear, Hi or Hello and a name.'});
+    var lines=t.split('\n').map(function(x){return x.trim()}).filter(Boolean);
+    var tail=lines.slice(-3).join(' ');
+    var close=/(regards|sincerely|best wishes|yours|thank you|thanks|cheers|best,)/i.test(tail);
+    items.push({ok:close,label:'Closing',d:close?'Found.':'End with a closing such as Regards, then your name.'});
+    var body=t.replace(/^\s*subject\s*:.*$/im,'');
+    var n=words(body);
+    items.push({ok:n>0&&n<=limit,label:'Length',d:n+' words, limit '+limit+'.'});
+    var phs=t.match(/\[[^\]\n]{1,40}\]/g)||[];
+    items.push({ok:phs.length===0,label:'No empty placeholders',d:phs.length?'Still to fill: '+phs.join(', '):'None found.'});
+    var sens=/\b(password|passcode|otp|cvv|pin)\b/i.test(t)||/\b\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}\b/.test(t)||/\b\d{4}[ -]?\d{4}[ -]?\d{4}\b/.test(t)||/\b[A-Z]{5}\d{4}[A-Z]\b/.test(t);
+    items.push({ok:!sens,label:'No private data',d:sens?'Looks like a password, OTP, card, Aadhaar or PAN detail. Remove it.':'No passwords or ID numbers found.'});
+    var slangFormal=/\b(gonna|wanna|gotta|hey|yo|lol|btw|pls|plz|thx|u|ur|asap|kinda)\b/i;
+    var slangAny=/\b(lol|pls|plz|thx|u|ur|gonna|wanna)\b/i;
+    var bad=(tone==='friendly'?slangAny:slangFormal).exec(t);
+    items.push({ok:!bad,label:'Tone fit',d:bad?'"'+bad[0]+'" does not suit a '+tone+' email.':'No slang or text-speak found.'});
+    var passed=0;items.forEach(function(x){if(x.ok)passed++});
+    return {items:items,passed:passed};
+  }
+
+  function runChk(i){
+    var text=$('ct'+i).value,out=$('cr'+i),sc=$('cs'+i);
+    if(!text.trim()){out.innerHTML='<p class="note">Paste an email to run the checks.</p>';sc.textContent='No result';return}
+    var limit=parseInt($('chkLimit').value,10)||150;
+    var r=analyze(text,$('chkTone').value,limit);
+    sc.textContent=r.passed+' / '+r.items.length+' checks passed';
+    out.innerHTML=r.items.map(function(x){
+      return '<div><span class="pf '+(x.ok?'ok':'no')+'">'+(x.ok?'PASS':'FIX')+'</span><span>'+esc(x.label)+'</span><span class="d">'+esc(x.d)+'</span></div>';
+    }).join('');
+  }
+  function runAll(){for(var i=0;i<CHK.length;i++)runChk(i)}
+
+  (function(){
+    var grid=$('chkGrid');
+    CHK.forEach(function(d,i){
+      var s=document.createElement('div');s.className='card chkp';
+      s.innerHTML='<div class="field"><label for="cn'+i+'">Output '+(i+1)+' · tool or source</label><input type="text" id="cn'+i+'" value="'+esc(d.name)+'"></div>'+
+        '<div class="field"><label for="ct'+i+'">Email text</label><textarea id="ct'+i+'" placeholder="Paste an AI-written email here">'+esc(d.text)+'</textarea></div>'+
+        '<div class="row-actions"><button class="btn ghost small useDraft" type="button" data-i="'+i+'">Use generator draft</button><span class="score" id="cs'+i+'"></span></div>'+
+        '<div class="cr" id="cr'+i+'" aria-live="polite"></div>';
+      grid.appendChild(s);
+    });
+    grid.addEventListener('input',function(e){
+      var id=e.target.id||'';
+      if(id.indexOf('ct')===0)runChk(parseInt(id.slice(2),10));
+    });
+    grid.addEventListener('click',function(e){
+      var b=e.target.closest('button.useDraft');if(!b)return;
+      var i=parseInt(b.getAttribute('data-i'),10);
+      $('ct'+i).value=lastPlain;runChk(i);
+    });
+    $('chkTone').addEventListener('change',runAll);
+    $('chkLimit').addEventListener('input',runAll);
+    runAll();
+  })();
+
+  /* ---------- Submission checklist ---------- */
+  var CK_KEY='email_assistant_submission_v1';
+  function loadCk(){try{return JSON.parse(localStorage.getItem(CK_KEY)||'{}')||{}}catch(e){return {}}}
+  function saveCk(o){try{localStorage.setItem(CK_KEY,JSON.stringify(o))}catch(e){}}
+  (function(){
+    var saved=loadCk(),boxes=document.querySelectorAll('input.sub');
+    function count(){
+      var n=0;for(var i=0;i<boxes.length;i++){if(boxes[i].checked)n++}
+      $('subCount').textContent=n+' of '+boxes.length+' items ticked';
+    }
+    for(var i=0;i<boxes.length;i++){
+      boxes[i].checked=!!saved[boxes[i].getAttribute('data-k')];
+      boxes[i].addEventListener('change',function(){
+        var o={};for(var j=0;j<boxes.length;j++){if(boxes[j].checked)o[boxes[j].getAttribute('data-k')]=1}
+        saveCk(o);count();
+      });
+    }
+    count();
+  })();
+
+  /* ---------- Init ---------- */
+  buildRoleChips();buildToneChips();buildCtxSelect();applyDefaults();render();
+})();
+</script>
+
+</body>
+</html>
